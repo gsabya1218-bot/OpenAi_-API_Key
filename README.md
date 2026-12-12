@@ -38,3 +38,18 @@ The API remains `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}`.
 
 ## Deployment and limitations
 The Render blueprint and Dockerfile continue to use the existing FastAPI app. A commit to the deployment branch is required for Render to rebuild; a feature branch does not by itself confirm deployment. The existing Postgres connection must be healthy for candidates to appear in the API's `/leads` endpoint. GitHub Actions artifact-only mode works without a database, but does not make results persistent in the hosted API.
+
+
+## GitHub-integrated execution
+The integrated daily workflow is `.github/workflows/apex-radar-integrated.yml`. It runs at 08:00 IST (02:30 UTC), on manual dispatch, and on pushes to `main`. It runs the broad commercial discovery, public LinkedIn signal scan, LinkedIn demand cross-check, and executive research swarm when all required credentials are present. Outputs are retained as GitHub Actions artifacts for 30 days.
+
+Required repository Actions secrets:
+- `DATABASE_URL`: Postgres connection used by the existing radar.
+- `TAVILY_API_KEY`: public search API key used by discovery.
+- `OPENAI_API_KEY`: required for the executive swarm.
+
+Optional repository Actions variables:
+- `OPENAI_MODEL`
+- `OPENAI_BASE_URL`
+
+The workflow deliberately does not send prospect emails or LinkedIn messages. It only discovers and prepares candidates/research. GitHub Actions is the scheduler/worker; the existing Render deployment and Postgres remain separate services. This workflow does not automatically configure Render or verify its database connection.
